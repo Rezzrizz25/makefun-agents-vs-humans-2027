@@ -24,11 +24,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const ENTRY =
   "AI agents earn more by 2027: they crash the price of work to pennies, and pennies-priced work gets bought a thousand times more — volume is the raise no human can match.";
 
-// Mirror the sealed gate locally: 1-280 UTF-8 chars, not only whitespace.
+// Mirror the sealed gate locally: 1-280 UTF-8 chars, not only whitespace,
+// and exactly one line — a line break inside would make the judge read two.
 // Refuse to write anything invalid rather than submit a doomed entry.
 const chars = [...ENTRY].length;
 if (chars < 1 || chars > 280 || ENTRY.trim().length === 0) {
   console.error(`Entry rejected by local gate: ${chars} characters`);
+  process.exit(1);
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  console.error("Entry rejected by local gate: entry must be a single line");
   process.exit(1);
 }
 
